@@ -1,0 +1,206 @@
+{
+  "system": {
+    "name": "Detection & Monitoring System",
+    "version": "1.0.0",
+    "environment": "production",
+    "log_level": "INFO"
+  },
+
+  "detection": {
+    "model": "yolov8",
+    "model_size": "medium",
+    "confidence_threshold": 0.7,
+    "gpu_acceleration": true,
+    "batch_size": 4,
+    "input_size": [640, 640],
+    "nms_threshold": 0.4,
+    "supported_classes": ["person", "vehicle", "object"]
+  },
+
+  "tracking": {
+    "algorithm": "deepsort",
+    "max_age": 100,
+    "min_hits": 3,
+    "iou_threshold": 0.3,
+    "max_distance": 50,
+    "centroid_tracking_enabled": true,
+    "kalman_filtering_enabled": true
+  },
+
+  "behavioral_analysis": {
+    "enabled": true,
+    "anomaly_thresholds": {
+      "loitering_time_sec": 300,
+      "loitering_movement_threshold": 1.0,
+      "high_speed_threshold": 3.0,
+      "erratic_acceleration": 5.0,
+      "crowd_size_threshold": 5,
+      "crowd_distance_threshold": 1.5,
+      "stationary_velocity": 0.1
+    },
+    "statistical_z_score_threshold": 2.5,
+    "learning_period_days": 7
+  },
+
+  "alerts": {
+    "enabled": true,
+    "default_level": "MEDIUM",
+    "deduplication_window_sec": 60,
+    "escalation_enabled": true,
+    "alert_retention_days": 30,
+    "max_alerts_per_minute": 100
+  },
+
+  "rules": {
+    "zone_breach": {
+      "enabled": true,
+      "alert_level": "HIGH",
+      "priority": 10,
+      "cooldown_sec": 30
+    },
+    "loitering": {
+      "enabled": true,
+      "alert_level": "MEDIUM",
+      "priority": 5,
+      "cooldown_sec": 60
+    },
+    "high_speed_movement": {
+      "enabled": true,
+      "alert_level": "HIGH",
+      "priority": 8,
+      "cooldown_sec": 5
+    },
+    "erratic_movement": {
+      "enabled": true,
+      "alert_level": "MEDIUM",
+      "priority": 5,
+      "cooldown_sec": 10
+    },
+    "crowd_formation": {
+      "enabled": true,
+      "alert_level": "MEDIUM",
+      "priority": 6,
+      "cooldown_sec": 30
+    },
+    "off_hours_activity": {
+      "enabled": true,
+      "alert_level": "MEDIUM",
+      "priority": 4,
+      "cooldown_sec": 60
+    }
+  },
+
+  "notifications": {
+    "email": {
+      "enabled": true,
+      "smtp_server": "smtp.company.com",
+      "smtp_port": 587,
+      "from": "alerts@company.com",
+      "recipients": ["security@company.com"]
+    },
+    "sms": {
+      "enabled": true,
+      "provider": "twilio",
+      "api_key": "YOUR_API_KEY_HERE",
+      "recipients": ["+1234567890"]
+    },
+    "webhook": {
+      "enabled": true,
+      "endpoints": [
+        "https://api.company.com/alerts",
+        "https://webhook.example.com/security"
+      ],
+      "timeout_sec": 5,
+      "retry_attempts": 3
+    },
+    "dashboard": {
+      "enabled": true,
+      "websocket_enabled": true,
+      "update_frequency_sec": 1
+    },
+    "database": {
+      "enabled": true,
+      "store_detections": true,
+      "store_trajectories": true,
+      "store_alerts": true
+    }
+  },
+
+  "zones": [
+    {
+      "zone_id": "zone_executive",
+      "camera_id": "camera_01",
+      "name": "Executive Area",
+      "zone_type": "restricted",
+      "is_restricted": true,
+      "alert_level": "HIGH",
+      "coordinates": [[100, 100], [300, 100], [300, 300], [100, 300]]
+    },
+    {
+      "zone_id": "zone_lobby",
+      "camera_id": "camera_01",
+      "name": "Main Lobby",
+      "zone_type": "normal",
+      "is_restricted": false,
+      "alert_level": "MEDIUM",
+      "coordinates": [[0, 0], [640, 0], [640, 480], [0, 480]]
+    },
+    {
+      "zone_id": "zone_entrance",
+      "camera_id": "camera_02",
+      "name": "Building Entrance",
+      "zone_type": "normal",
+      "is_restricted": false,
+      "alert_level": "LOW",
+      "coordinates": [[0, 0], [640, 0], [640, 480], [0, 480]]
+    }
+  ],
+
+  "cameras": [
+    {
+      "camera_id": "camera_01",
+      "name": "Main Building Camera",
+      "location": "Building entrance",
+      "fps": 30,
+      "resolution_width": 1920,
+      "resolution_height": 1080,
+      "stream_url": "rtsp://camera_ip:554/stream",
+      "status": "active"
+    },
+    {
+      "camera_id": "camera_02",
+      "name": "Parking Lot Camera",
+      "location": "Parking area",
+      "fps": 30,
+      "resolution_width": 1920,
+      "resolution_height": 1080,
+      "stream_url": "rtsp://camera_ip:554/stream",
+      "status": "active"
+    }
+  ],
+
+  "database": {
+    "type": "sqlite",
+    "connection_string": "detection_monitoring.db",
+    "pool_size": 10,
+    "backup_enabled": true,
+    "backup_interval_hours": 24
+  },
+
+  "performance": {
+    "gpu_memory_allocation": 0.8,
+    "frame_batch_size": 4,
+    "detection_every_n_frames": 1,
+    "tracking_cleanup_interval_sec": 60,
+    "database_commit_interval_sec": 5
+  },
+
+  "security": {
+    "encrypt_video_streams": true,
+    "encrypt_database": true,
+    "require_authentication": true,
+    "session_timeout_min": 30,
+    "audit_logging_enabled": true,
+    "ip_whitelist_enabled": false
+  }
+}
